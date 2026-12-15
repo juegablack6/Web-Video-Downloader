@@ -1,0 +1,12 @@
+*
+!.gitignore
+!*/
+!*.js
+!*.py
+!*.json
+!*.html
+
+node_modules/
+dist/
+*.bak
+*.antes-*

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 380px;
+      max-height: 580px;
+      overflow-y: auto;
+      font-family: Arial, sans-serif;
+      padding: 10px;
+      background: #1e1e2e;
+      color: #cdd6f4;
+    }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    h3 { margin: 0 0 10px; color: #89b4fa; }
+    #engine-status {
+      padding: 3px 7px;
+      border: 1px solid #45475a;
+      border-radius: 999px;
+      color: #a6e3a1;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    #engine-status.turbo { color: #89b4fa; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      background: #313244;
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .video-card {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+    .video-content { min-width: 0; }
+    .video-main {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .video-main > strong {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+    }
+    .source-domain {
+      min-width: 0;
+      overflow: hidden;
+      color: #a6adc8;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .video-options {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+      color: #a6adc8;
+      font-size: 11px;
+    }
+    .format-option {
+      padding: 3px 6px;
+      border: 1px solid #45475a;
+      border-radius: 4px;
+      color: #cdd6f4;
+    }
+    .status { display: block; min-height: 1em; margin-top: 5px; color: #f9e2af; }
+    .preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #181825;
+    }
+    .preview-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #89b4fa;
+      font-size: 24px;
+    }
+    .preview-placeholder[hidden] { display: none; }
+    .thumbnail, .hover-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .favicon-thumbnail {
+      box-sizing: border-box;
+      padding: 18px;
+      object-fit: contain;
+    }
+    .hover-preview {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+    .preview:hover .hover-preview { display: block; }
+    .download-progress {
+      display: block;
+      width: 100%;
+      height: 8px;
+      margin-top: 7px;
+      accent-color: #a6e3a1;
+    }
+    .download-progress[hidden] { display: none; }
+    button {
+      flex: 0 0 auto;
+      background: #a6e3a1;
+      color: #11111b;
+      border: none;
+      padding: 5px 10px;
+      margin: 0;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    button:disabled { cursor: wait; opacity: 0.65; }
+    button:hover { background: #94e2d5; }
+    .settings-button {
+      padding: 3px 7px;
+      border: 1px solid #45475a;
+      color: #cdd6f4;
+      background: #313244;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h3>Videos Detectados</h3>
+    <div class="header-actions">
+      <span id="engine-status">Comprobando motores…</span>
+      <button id="open-settings" class="settings-button" type="button" title="Ajustes">⚙</button>
+    </div>
+  </div>
+  <ul id="video-list">Cargando...</ul>
+  <script src="video-utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
