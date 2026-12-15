@@ -5,6 +5,10 @@
 !*.py
 !*.json
 !*.html
+!*.md
+!*.ps1
+!*.png
+!*.svg
 
 node_modules/
 dist/
