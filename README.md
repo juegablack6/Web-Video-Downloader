@@ -21,8 +21,9 @@ La integración nativa utiliza Python, yt-dlp y FFmpeg (el instalador los descar
 
 En desarrollo activo. Funcional para uso diario, aunque algunas funciones (selección de calidad, renombrado previo y cancelación de descargas) aún están en progreso.
 
-## Aviso Legal y Condiciones de Uso
+## Aviso legal
 
-* **Uso personal y educativo:** Este software se publica únicamente con fines educativos y de uso personal. El usuario es el único responsable de respetar los derechos de autor y los Términos de Servicio de cada sitio web.
-* **Restricciones incluidas:** La extensión bloquea intencionalmente sitios con protección DRM y plataformas con políticas estrictas.
-* **Modificaciones por terceros:** Por favor, no modifiques el código para eliminar estas restricciones. Si decides alterar la extensión por tu cuenta, hazlo estrictamente para uso privado, no redistribuyas la versión modificada y ten en cuenta que el autor original queda completamente exento de cualquier responsabilidad legal o técnica derivada de dichas modificaciones.
+* **Uso personal y educativo:** este software se publica con fines educativos y de uso personal. Cada persona es responsable de respetar los derechos de autor y los términos de servicio de cada sitio.
+* **Restricciones incluidas:** la extensión bloquea una lista de plataformas conocidas y las URL que mencionan sistemas DRM. No intenta saltar ninguna protección.
+* **Sobre las modificaciones:** el proyecto usa licencia MIT. Se pide, por favor, no quitar las restricciones de la versión oficial.
+* **Sin afiliación:** este proyecto no está afiliado a ninguna plataforma de video ni a otras extensiones similares.
