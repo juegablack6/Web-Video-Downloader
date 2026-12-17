@@ -1,4 +1,4 @@
-<#
+﻿<#
 Instalador del auxiliar nativo de Web Video Downloader.
 Instala Python, yt-dlp y FFmpeg si faltan (con winget) y registra el auxiliar en el navegador.
 
