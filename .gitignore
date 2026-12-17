@@ -9,6 +9,7 @@
 !*.ps1
 !*.png
 !*.svg
+!*.bat
 
 node_modules/
 dist/

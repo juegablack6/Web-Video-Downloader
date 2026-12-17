@@ -270,6 +270,9 @@ async function ensureOffscreenDocument() {
 async function startDownload(message, onAccepted) {
   const { url, title, type, requestId } = message;
   try {
+    if (isRestrictedUrl(url) || isRestrictedUrl(message.pageUrl)) {
+      throw new Error("Sitio o formato protegido no soportado por la extensión.");
+    }
     await saveNewDownloadJob(message);
     const settings = await getDownloadSettings();
     const safeTitle = videoUtils.sanitizeFilename(title);
@@ -398,12 +401,46 @@ function removeStoredUrls(key) {
   });
 }
 
+const BLOCKED_DOMAINS = [
+  "youtube.com",
+  "youtu.be",
+  "googlevideo.com",
+  "netflix.com",
+  "nflxvideo.net",
+  "primevideo.com",
+  "amazon.com",
+  "disneyplus.com",
+  "bamgrid.com",
+  "max.com",
+  "hbomax.com",
+  "crunchyroll.com",
+  "vrv.co",
+  "twitch.tv",
+  "spotify.com"
+];
+
+const DRM_PATTERN = /(widevine|playready|fairplay|[\/._-]drm[\/._-])/i;
+
+function isRestrictedUrl(urlString) {
+  if (!urlString) return false;
+  try {
+    const hostname = new URL(urlString).hostname.toLowerCase();
+    const isBlocked = BLOCKED_DOMAINS.some(
+      (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+    );
+    return isBlocked || DRM_PATTERN.test(urlString);
+  } catch {
+    return true;
+  }
+}
+
 const sinHash = (url) => url.split("#")[0];
 const clavesDeTab = (key) => [key, `titles-${key}`, `page-${key}`];
 
 async function reiniciarTab(key, pageUrl) {
   await removeStoredUrls(clavesDeTab(key));
   await setSessionValue(`page-${key}`, sinHash(pageUrl));
+  await actualizarIcono(Number(key));
 }
 
 chrome.webRequest.onBeforeRequest.addListener(
@@ -415,6 +452,11 @@ chrome.webRequest.onBeforeRequest.addListener(
       enqueueStorageWrite(key, () => reiniciarTab(key, details.url));
     }
 
+    // Sitios o formatos protegidos: no se detectan
+    if (isRestrictedUrl(details.url) || isRestrictedUrl(details.initiator || details.documentUrl)) {
+      return;
+    }
+
     let pathname;
     try {
       pathname = new URL(details.url).pathname;
@@ -424,16 +466,19 @@ chrome.webRequest.onBeforeRequest.addListener(
     if (!videoPattern.test(pathname)) return;
 
     enqueueStorageWrite(key, async () => {
+      const tab = await chrome.tabs?.get?.(details.tabId);
+      if (isRestrictedUrl(tab?.url)) return;
+
       const urls = new Set(await getStoredUrls(key));
       if (urls.has(details.url)) return;
 
       const titles = (await getSessionValue(`titles-${key}`)) || {};
-      const tab = await chrome.tabs?.get?.(details.tabId);
       titles[details.url] = tab?.title || "";
       await setSessionValue(`titles-${key}`, titles);
 
       urls.add(details.url);
       await setStoredUrls(key, Array.from(urls).slice(-100));
+      await actualizarIcono(details.tabId);
       if (urls.size <= 6) {
         getPreview(details.url, tab?.url, "image").catch(() => {});
         getPreview(details.url, tab?.url, "gif").catch(() => {});
@@ -593,3 +638,52 @@ async function enviarPreview(mensaje) {
     esperando[tipo].shift()?.();
   }
 }
+
+// ---- Icono: gris sin videos, a color con videos ----
+const iconosListos = {};
+
+function obtenerIcono(modo) {
+  if (!iconosListos[modo]) {
+    iconosListos[modo] = (async () => {
+      const resultado = {};
+      for (const lado of [16, 32, 48]) {
+        const archivo = await fetch(chrome.runtime.getURL(`icon-${lado}.png`));
+        const imagen = await createImageBitmap(await archivo.blob());
+        const lienzo = new OffscreenCanvas(lado, lado);
+        const ctx = lienzo.getContext("2d");
+        ctx.drawImage(imagen, 0, 0, lado, lado);
+        const datos = ctx.getImageData(0, 0, lado, lado);
+        if (modo === "gris") {
+          const px = datos.data;
+          for (let i = 0; i < px.length; i += 4) {
+            const gris = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            px[i] = px[i + 1] = px[i + 2] = gris;
+          }
+        }
+        resultado[lado] = datos;
+      }
+      return resultado;
+    })();
+  }
+  return iconosListos[modo];
+}
+
+async function actualizarIcono(tabId) {
+  try {
+    const urls = await getStoredUrls(String(tabId));
+    await chrome.action.setIcon({
+      tabId,
+      imageData: await obtenerIcono(urls.length ? "color" : "gris")
+    });
+  } catch (error) {
+    // La pestaña pudo cerrarse mientras tanto.
+  }
+}
+
+obtenerIcono("gris")
+  .then((imageData) => chrome.action.setIcon({ imageData }))
+  .catch(console.error);
+
+chrome.tabs.onUpdated?.addListener((tabId, info) => {
+  if (info.status === "complete") actualizarIcono(tabId);
+});

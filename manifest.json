@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Web Video Downloader",
-  "version": "1.2.6",
+  "version": "1.2.9",
   "description": "Detecta videos, muestra información de la página y descarga con progreso.",
   "permissions": [
     "webRequest",
@@ -23,10 +23,22 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png",
+      "128": "icon-128.png"
+    }
   },
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
+  },
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
   }
 }
