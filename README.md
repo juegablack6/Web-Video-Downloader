@@ -82,3 +82,82 @@ Pendiente: selección de calidad, renombrado previo, cancelación de descargas y
 ## Licencia
 
 [MIT](LICENSE)
+
+
+Web Video Downloader
+
+A Chromium browser extension (Chrome, Edge, Brave, Opera, Vivaldi) that detects videos on the page you visit and lets you download them.
+The extension icon appears gray when the tab has no videos and turns colored when one is detected. A notification appears once a download finishes.
+
+What's included depending on your setup
+
+
+	Extension only	With native host (Windows)
+Video detection (MP4, WebM, FLV, HLS, DASH)	Yes	Yes
+Direct file downloads (MP4, WebM, FLV)	Yes, via the browser	Yes
+HLS downloads	Yes, up to a 150 MiB limit and without MP4 conversion	No size limit and converted to MP4
+Thumbnail and animated hover preview	Basic	Generated with FFmpeg
+Choose any destination folder	No (only a subfolder inside Downloads)	Yes
+
+The native host uses yt-dlp and FFmpeg. If you don't install it, the extension works with the limited features in the left column. [1] (https://github.com/yt-dlp/yt-dlp)
+
+Installing the extension
+
+1. Download the repository as a ZIP from GitHub and extract the folder.
+2. Open your browser's extensions page:
+	• Chrome: chrome://extensions
+	• Edge: edge://extensions
+	• Brave: brave://extensions
+	• Opera: opera://extensions
+3. Enable Developer mode.
+4. Click Load unpacked and select the folder containing manifest.json.
+
+Installing the native host (Windows only)
+
+Requires Windows 10 or 11. If Python, yt-dlp, or FFmpeg are missing, the installer will download them using winget.
+1. Load the extension as explained above and copy its ID from the extensions page. This ID is unique on each computer.
+2. Double-click INSTALADOR.bat and paste the ID when prompted.
+3. Reload the extension on the extensions page.
+4. Open the extension popup: the top right should say "yt-dlp listo" (Note: keep this exact text if your UI is in Spanish, or update it if you translate the UI).
+If you don't use Chrome, Opera, or Vivaldi (which work with the default option), specify your browser from PowerShell:
+powershell
+powershell -ExecutionPolicy Bypass -File .\native-host\install-host.ps1 -ExtensionId "YOUR_ID" -Browser Edge
+Usa el código con precaución.
+-Browser options: Chrome (default, also for Opera and Vivaldi), Edge, Brave, or Todos.
+
+Updating or uninstalling
+
+• If you update the files inside native-host, run the installer again: it copies the host to another folder and won't pick up changes automatically.
+• To update yt-dlp: winget upgrade yt-dlp.yt-dlp.
+• To remove the native host: powershell -ExecutionPolicy Bypass -File .\native-host\install-host.ps1 -Uninstall. This does not uninstall Python, yt-dlp, or FFmpeg.
+
+Troubleshooting
+
+• If the popup says "Modo navegador", hover over the text to see the reason. Usually, it means yt-dlp or FFmpeg is missing, or the host isn't registered for your browser.
+• If a video fails to download, open the extensions page, click on service worker inside this extension, and check the console.
+
+Settings
+
+On the options page (gear icon in the popup) you can choose:
+• A subfolder inside Downloads.
+• Any folder on your computer (requires the native host).
+
+Blocked sites
+
+The extension does not detect or download videos from a list of paid or protected platforms (such as YouTube, Netflix, Disney+, Prime Video, Max, Crunchyroll, Twitch, and Spotify), nor from URLs mentioning DRM systems like Widevine, PlayReady, or FairPlay. For now, this filter lives in the extension; it is planned to be enforced in the native host as well.
+
+Project status
+
+Under active development. Functional for daily use; tested on Opera GX. It should work on other Chromium browsers, though it hasn't been tested on all of them.
+Pending: quality selection, pre-download renaming, download cancellation, and site filtering in the native host.
+
+Legal notice
+
+• Personal and educational use: this software is published for educational purposes and personal use. Each user is responsible for respecting copyrights and the terms of service of each website.
+• Built-in restrictions: the extension blocks a list of well-known platforms and URLs mentioning DRM systems. It does not attempt to bypass any protection.
+• Regarding modifications: the project uses the MIT license. Please do not remove the built-in restrictions from the official version.
+• No affiliation: this project is not affiliated with any video platform or other similar extensions.
+
+License
+
+MIT
